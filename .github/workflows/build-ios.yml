@@ -48,7 +48,7 @@ jobs:
         run: |
           xcodebuild \
             -project PlayFunReversed.xcodeproj \
-            -target iosApp \
+            -scheme iosApp \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
