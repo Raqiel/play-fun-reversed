@@ -11,7 +11,10 @@ import platform.AVKit.AVPlayerViewController
 import platform.Foundation.NSURL
 import platform.UIKit.UIView
 
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@OptIn(
+    androidx.compose.ui.ExperimentalComposeUiApi::class,
+    kotlinx.cinterop.ExperimentalForeignApi::class
+)
 @Composable
 actual fun VideoPlayer(url: String, modifier: Modifier) {
     val player = remember(url) {
