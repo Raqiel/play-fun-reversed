@@ -1,5 +1,5 @@
 [versions]
-agp = "8.7.3"
+agp = "9.1.0"
 kotlin = "2.4.21"
 compose-multiplatform = "1.13.0"
 androidx-activityCompose = "1.13.0"
@@ -10,9 +10,9 @@ serialization = "1.13.0"
 media3 = "1.5.1"
 coil = "3.6.3"
 
-compileSdk = "35"
+compileSdk = "37"
 minSdk = "24"
-targetSdk = "35"
+targetSdk = "36"
 
 [libraries]
 # Ktor (rede) — multiplataforma

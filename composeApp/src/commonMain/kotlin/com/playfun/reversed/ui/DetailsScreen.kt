@@ -16,13 +16,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,6 +43,7 @@ import com.playfun.reversed.data.DetailState
 fun DetailsScreen(
     detail: DetailState,
     onPlay: () -> Unit,
+    onToggleFav: () -> Unit,
     onBack: () -> Unit
 ) {
     Column(
@@ -80,13 +85,24 @@ fun DetailsScreen(
             }
         }
 
-        // Botao Reproduzir
+        // Reproduzir (branco) + Minha lista
         Button(
             onClick = onPlay,
-            modifier = Modifier.fillMaxWidth().padding(16.dp).height(52.dp)
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).height(52.dp)
         ) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null)
-            Text("  Reproduzir", fontWeight = FontWeight.Bold)
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.Black)
+            Text("  Reproduzir", color = Color.Black, fontWeight = FontWeight.Bold)
+        }
+        OutlinedButton(
+            onClick = onToggleFav,
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).height(48.dp)
+        ) {
+            Icon(
+                if (detail.favorite) Icons.Filled.Check else Icons.Filled.Add,
+                contentDescription = null
+            )
+            Text(if (detail.favorite) "  Na minha lista" else "  Minha lista")
         }
 
         // Sinopse

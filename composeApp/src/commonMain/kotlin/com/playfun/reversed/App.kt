@@ -18,6 +18,7 @@ import com.playfun.reversed.ui.DetailsScreen
 import com.playfun.reversed.ui.HomeScreen
 import com.playfun.reversed.ui.LoginScreen
 import com.playfun.reversed.ui.PlayerScreen
+import com.playfun.reversed.ui.SeriesDetailScreen
 
 private val DarkColors = darkColorScheme(
     primary = Color(0xFFE50914),
@@ -57,10 +58,30 @@ fun App() {
                     detail = state.detail!!,
                     onPlay = {
                         val d = state.detail!!
+                        if (d.resumable) vm.startWatching(d.playKey, d.title, d.poster, d.playUrl)
                         playing = PlayItem(d.playUrl, d.title, d.playKey, d.resumable)
                         vm.closeDetail()
                     },
+                    onToggleFav = {
+                        val d = state.detail!!
+                        vm.toggleFavorite(d.favKey, d.favTitle, d.favPoster, d.favUrl)
+                    },
                     onBack = vm::closeDetail
+                )
+
+                state.seriesDetail != null -> SeriesDetailScreen(
+                    detail = state.seriesDetail!!,
+                    onSelectSeason = vm::selectSeason,
+                    onPlayEpisode = { ep ->
+                        val sd = state.seriesDetail!!
+                        vm.episodeUrl(ep.id, ep.ext)?.let { url ->
+                            val key = "ep_${ep.id}"
+                            val title = "${sd.title} - ${ep.label}"
+                            vm.startWatching(key, title, sd.poster, url)
+                            playing = PlayItem(url, title, key, resumable = true)
+                        }
+                    },
+                    onBack = vm::closeSeriesDetail
                 )
 
                 state.loggedIn -> HomeScreen(
@@ -74,7 +95,12 @@ fun App() {
                             playing = PlayItem(it, s.name, "live_${s.streamId}", resumable = false)
                         }
                     },
-                    onPlayVod = { s -> vm.openVodDetail(s) }
+                    onPlayVod = { s -> vm.openVodDetail(s) },
+                    onOpenSeries = { s -> vm.openSeriesDetail(s) },
+                    onPlayHistory = { h ->
+                        vm.startWatching(h.key, h.title, h.poster, h.url)
+                        playing = PlayItem(h.url, h.title, h.key, resumable = true)
+                    }
                 )
 
                 else -> LoginScreen(

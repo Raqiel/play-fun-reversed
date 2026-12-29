@@ -1,6 +1,9 @@
 package com.playfun.reversed.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +24,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 @Composable
 fun PlayerScreen(
@@ -41,9 +46,21 @@ fun PlayerScreen(
 ) {
     val handle = remember { PlayerHandle() }
 
+    // Trava a tela em paisagem enquanto o player estiver aberto.
+    ForceLandscape()
+
     // enquanto arrasta o slider, usa este valor local
     var dragging by remember { mutableStateOf(false) }
     var dragValue by remember { mutableStateOf(0f) }
+
+    // Controles visiveis ao tocar na tela; somem sozinhos depois de alguns segundos.
+    var controlsVisible by remember { mutableStateOf(true) }
+    LaunchedEffect(controlsVisible, handle.playing, dragging) {
+        if (controlsVisible && handle.playing && !dragging) {
+            delay(3500)
+            controlsVisible = false
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         VideoPlayer(
@@ -54,7 +71,16 @@ fun PlayerScreen(
             modifier = Modifier.fillMaxSize()
         )
 
+        // Camada de toque: mostra/esconde os controles (sem efeito de clique).
+        Box(
+            modifier = Modifier.fillMaxSize().clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) { controlsVisible = !controlsVisible }
+        )
+
         // Barra superior: voltar + titulo
+        AnimatedVisibility(visible = controlsVisible, modifier = Modifier.align(Alignment.TopStart)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 28.dp, start = 4.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -64,10 +90,12 @@ fun PlayerScreen(
             }
             Text(title, color = Color.White, maxLines = 1)
         }
+        }
 
         // Controles inferiores
+        AnimatedVisibility(visible = controlsVisible, modifier = Modifier.align(Alignment.BottomCenter)) {
         Column(
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp)
+            modifier = Modifier.fillMaxWidth().padding(16.dp)
         ) {
             val hasDuration = handle.durationMs > 0
             val position = if (dragging) dragValue.toLong() else handle.positionMs
@@ -115,6 +143,7 @@ fun PlayerScreen(
 
                 SkipButton("+30s") { handle.onSeekBy(30_000) }
             }
+        }
         }
     }
 }

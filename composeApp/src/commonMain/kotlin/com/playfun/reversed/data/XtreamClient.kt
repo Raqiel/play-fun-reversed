@@ -2,12 +2,22 @@ package com.playfun.reversed.data
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.DefaultRequest
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.url
+import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+
+/**
+ * Alguns paineis Xtream bloqueiam o User-Agent padrao do Android ("okhttp/...")
+ * e respondem auth:0 (parece "senha invalida"), mas aceitam um UA de player.
+ * Forcar o mesmo UA nas duas plataformas deixa o login consistente.
+ */
+const val API_USER_AGENT = "VLC/3.0.20 LibVLC/3.0.20"
 
 /**
  * Credenciais do painel que o usuario cadastra (equivale ao login do app
@@ -53,6 +63,7 @@ class XtreamClient(
 
     private val http: HttpClient = (engine?.let { HttpClient(it) } ?: HttpClient()).config {
         install(ContentNegotiation) { json(json) }
+        install(DefaultRequest) { header(HttpHeaders.UserAgent, API_USER_AGENT) }
     }
 
     private val apiUrl get() = "${account.normalizedBase}/player_api.php"
