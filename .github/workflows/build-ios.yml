@@ -3,14 +3,12 @@ name: Build iOS
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build-ios:
     runs-on: macos-13
-    timeout-minutes: 60
+    timeout-minutes: 90
 
     steps:
       - name: Checkout
@@ -37,17 +35,40 @@ jobs:
             ~/.gradle/caches
           key: konan-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml') }}
 
-      - name: Compilar framework iOS (simulador arm64)
-        run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64 --stacktrace
-
       - name: Compilar framework iOS (dispositivo arm64)
         run: ./gradlew :composeApp:linkReleaseFrameworkIosArm64 --stacktrace
 
-      - name: Publicar frameworks como artefato
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Gerar projeto Xcode
+        run: xcodegen generate
+
+      - name: Build do app (iphoneos, sem assinatura)
+        run: |
+          xcodebuild \
+            -project PlayFunReversed.xcodeproj \
+            -target iosApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Empacotar .ipa nao assinado
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App encontrado: $APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry PlayFunReversed-unsigned.ipa Payload
+          ls -lh PlayFunReversed-unsigned.ipa
+
+      - name: Publicar .ipa como artefato
         uses: actions/upload-artifact@v4
         with:
-          name: ComposeApp-iOS-frameworks
-          path: |
-            composeApp/build/bin/iosSimulatorArm64/debugFramework
-            composeApp/build/bin/iosArm64/releaseFramework
+          name: PlayFunReversed-unsigned-ipa
+          path: PlayFunReversed-unsigned.ipa
           if-no-files-found: error
