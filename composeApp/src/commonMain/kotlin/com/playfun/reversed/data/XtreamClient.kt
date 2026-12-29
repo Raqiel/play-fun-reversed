@@ -98,7 +98,8 @@ class XtreamClient(
 
     // ---- Montagem das URLs de reproducao (padrao Xtream) ----
 
-    fun liveUrl(streamId: String, ext: String = "ts"): String =
+    // HLS (.m3u8) toca melhor no iOS (AVPlayer) que o MPEG-TS cru.
+    fun liveUrl(streamId: String, ext: String = "m3u8"): String =
         "${account.normalizedBase}/live/${account.username}/${account.password}/$streamId.$ext"
 
     fun movieUrl(streamId: String, ext: String = "mp4"): String =
