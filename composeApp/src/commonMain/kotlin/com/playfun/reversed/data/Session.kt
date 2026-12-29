@@ -1,35 +1,34 @@
 package com.playfun.reversed.data
 
-import com.russhwolf.settings.Settings
-
-/** Cada plataforma fornece o armazenamento nativo (SharedPreferences / NSUserDefaults). */
-expect fun provideSettings(): Settings
+/** Armazenamento chave-valor nativo de cada plataforma. */
+expect fun kvGet(key: String): String?
+expect fun kvPut(key: String, value: String)
+expect fun kvRemove(key: String)
 
 /**
- * Guarda o login do painel entre sessoes, como o app original faz no
- * localStorage (logged_in_user / session_token). Aqui fica em texto nas
- * preferencias nativas do SO.
+ * Guarda o login do painel entre sessoes (como o app original faz no
+ * localStorage). Fica nas preferencias nativas do SO.
  */
-class SessionStore(private val settings: Settings = provideSettings()) {
+class SessionStore {
 
     fun save(account: XtreamAccount) {
-        settings.putString(KEY_BASE, account.baseUrl)
-        settings.putString(KEY_USER, account.username)
-        settings.putString(KEY_PASS, account.password)
+        kvPut(KEY_BASE, account.baseUrl)
+        kvPut(KEY_USER, account.username)
+        kvPut(KEY_PASS, account.password)
     }
 
     fun load(): XtreamAccount? {
-        val base = settings.getStringOrNull(KEY_BASE) ?: return null
-        val user = settings.getStringOrNull(KEY_USER) ?: return null
-        val pass = settings.getStringOrNull(KEY_PASS) ?: return null
+        val base = kvGet(KEY_BASE) ?: return null
+        val user = kvGet(KEY_USER) ?: return null
+        val pass = kvGet(KEY_PASS) ?: return null
         if (base.isBlank() || user.isBlank()) return null
         return XtreamAccount(base, user, pass)
     }
 
     fun clear() {
-        settings.remove(KEY_BASE)
-        settings.remove(KEY_USER)
-        settings.remove(KEY_PASS)
+        kvRemove(KEY_BASE)
+        kvRemove(KEY_USER)
+        kvRemove(KEY_PASS)
     }
 
     private companion object {

@@ -1,8 +1,15 @@
 package com.playfun.reversed.data
 
-import com.russhwolf.settings.NSUserDefaultsSettings
-import com.russhwolf.settings.Settings
 import platform.Foundation.NSUserDefaults
 
-actual fun provideSettings(): Settings =
-    NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults)
+private val defaults = NSUserDefaults.standardUserDefaults
+
+actual fun kvGet(key: String): String? = defaults.stringForKey(key)
+
+actual fun kvPut(key: String, value: String) {
+    defaults.setObject(value, forKey = key)
+}
+
+actual fun kvRemove(key: String) {
+    defaults.removeObjectForKey(key)
+}
