@@ -17,10 +17,10 @@ kotlin {
         }
     }
 
+    // So iosArm64 (iPad/iPhone reais). iosX64 e o simulador Intel, que nao usamos
+    // e cuja resolucao de dependencia falhava no CI.
     listOf(
-        iosX64(),
-        iosArm64(),
-        iosSimulatorArm64()
+        iosArm64()
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
