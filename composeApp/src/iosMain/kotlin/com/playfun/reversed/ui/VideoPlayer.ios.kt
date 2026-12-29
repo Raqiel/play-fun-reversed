@@ -42,7 +42,7 @@ actual fun VideoPlayer(
         val headers = mapOf<Any?, Any?>("User-Agent" to STREAM_USER_AGENT)
         val options = mapOf<Any?, Any?>("AVURLAssetHTTPHeaderFieldsKey" to headers)
         val asset = AVURLAsset(uRL = NSURL(string = url), options = options)
-        AVPlayer(playerItem = AVPlayerItem(aSset = asset))
+        AVPlayer(playerItem = AVPlayerItem(asset = asset))
     }
     val controller = remember(url) {
         AVPlayerViewController().apply {
