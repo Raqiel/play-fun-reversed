@@ -16,6 +16,7 @@ data class UiState(
     val loggedIn: Boolean = false,
     val error: String? = null,
     val tab: Tab = Tab.LIVE,
+    val query: String = "",
     val categories: List<Category> = emptyList(),
     val selectedCategory: String? = null,
     val live: List<LiveStream> = emptyList(),
@@ -108,8 +109,19 @@ class AppViewModel : ViewModel() {
         }
     }
 
+    fun setQuery(q: String) {
+        _state.update { it.copy(query = q) }
+    }
+
     fun liveUrl(s: LiveStream): String? = client?.liveUrl(s.streamId)
     fun movieUrl(s: VodStream): String? = client?.movieUrl(s.streamId, s.containerExtension)
+
+    /** Retomar de onde parou: posicao salva por conteudo (em ms). */
+    fun getPosition(key: String): Long = kvGet("pos_$key")?.toLongOrNull() ?: 0L
+
+    fun savePosition(key: String, ms: Long) {
+        if (ms > 1000) kvPut("pos_$key", ms.toString())
+    }
 
     override fun onCleared() {
         client?.close()

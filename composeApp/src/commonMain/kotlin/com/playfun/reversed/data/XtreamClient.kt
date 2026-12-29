@@ -18,7 +18,22 @@ data class XtreamAccount(
     val username: String,
     val password: String
 ) {
-    val normalizedBase: String get() = baseUrl.trimEnd('/')
+    /**
+     * Corrige erros comuns de digitacao:
+     * - "http:/host"  -> "http://host" (uma barra so)
+     * - "host"        -> "http://host" (sem esquema)
+     * e remove barra(s) no fim. Assim o cliente nunca cai em "localhost".
+     */
+    val normalizedBase: String
+        get() {
+            var b = baseUrl.trim()
+            // http:/host ou https:/host (uma barra) -> duas barras
+            b = b.replace(Regex("^(https?):/(?!/)"), "$1://")
+            if (!b.startsWith("http://", true) && !b.startsWith("https://", true)) {
+                b = "http://$b"
+            }
+            return b.trimEnd('/')
+        }
 }
 
 /**

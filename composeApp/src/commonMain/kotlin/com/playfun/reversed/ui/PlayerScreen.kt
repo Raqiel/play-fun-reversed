@@ -18,9 +18,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun PlayerScreen(url: String, title: String, onBack: () -> Unit) {
+fun PlayerScreen(
+    url: String,
+    title: String,
+    startPositionMs: Long,
+    onPositionChanged: (Long) -> Unit,
+    onBack: () -> Unit
+) {
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-        VideoPlayer(url = url, modifier = Modifier.fillMaxSize())
+        VideoPlayer(
+            url = url,
+            startPositionMs = startPositionMs,
+            onPositionChanged = onPositionChanged,
+            modifier = Modifier.fillMaxSize()
+        )
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 28.dp, start = 4.dp),

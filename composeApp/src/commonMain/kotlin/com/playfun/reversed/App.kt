@@ -25,6 +25,14 @@ private val DarkColors = darkColorScheme(
     surface = Color(0xFF15151C)
 )
 
+/** Item em reproducao. resumable=false para TV ao vivo (nao retoma). */
+private data class PlayItem(
+    val url: String,
+    val title: String,
+    val key: String,
+    val resumable: Boolean
+)
+
 @Composable
 fun App() {
     MaterialTheme(colorScheme = DarkColors) {
@@ -32,27 +40,33 @@ fun App() {
             val vm: AppViewModel = viewModel { AppViewModel() }
             val state by vm.state.collectAsState()
 
-            var playingUrl by remember { mutableStateOf<String?>(null) }
-            var playingTitle by remember { mutableStateOf("") }
+            var playing by remember { mutableStateOf<PlayItem?>(null) }
 
-            val url = playingUrl
+            val p = playing
             when {
-                url != null -> PlayerScreen(
-                    url = url,
-                    title = playingTitle,
-                    onBack = { playingUrl = null }
+                p != null -> PlayerScreen(
+                    url = p.url,
+                    title = p.title,
+                    startPositionMs = if (p.resumable) vm.getPosition(p.key) else 0L,
+                    onPositionChanged = { if (p.resumable) vm.savePosition(p.key, it) },
+                    onBack = { playing = null }
                 )
 
                 state.loggedIn -> HomeScreen(
                     state = state,
                     onTab = vm::selectTab,
                     onCategory = vm::selectCategory,
+                    onQuery = vm::setQuery,
                     onLogout = vm::logout,
                     onPlayLive = { s ->
-                        vm.liveUrl(s)?.let { playingUrl = it; playingTitle = s.name }
+                        vm.liveUrl(s)?.let {
+                            playing = PlayItem(it, s.name, "live_${s.streamId}", resumable = false)
+                        }
                     },
                     onPlayVod = { s ->
-                        vm.movieUrl(s)?.let { playingUrl = it; playingTitle = s.name }
+                        vm.movieUrl(s)?.let {
+                            playing = PlayItem(it, s.name, "vod_${s.streamId}", resumable = true)
+                        }
                     }
                 )
 
