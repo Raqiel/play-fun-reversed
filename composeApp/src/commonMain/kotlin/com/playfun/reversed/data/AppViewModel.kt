@@ -10,6 +10,21 @@ import kotlinx.coroutines.launch
 
 enum class Tab { LIVE, VOD, SERIES }
 
+/** Tela de detalhes (previa) de um filme, com botao Reproduzir. */
+data class DetailState(
+    val title: String,
+    val poster: String?,
+    val rating: String = "",
+    val plot: String? = null,
+    val genre: String? = null,
+    val year: String? = null,
+    val duration: String? = null,
+    val loadingInfo: Boolean = false,
+    val playUrl: String,
+    val playKey: String,
+    val resumable: Boolean
+)
+
 data class UiState(
     val loading: Boolean = false,
     val account: XtreamAccount? = null,
@@ -21,7 +36,8 @@ data class UiState(
     val selectedCategory: String? = null,
     val live: List<LiveStream> = emptyList(),
     val vod: List<VodStream> = emptyList(),
-    val series: List<SeriesStream> = emptyList()
+    val series: List<SeriesStream> = emptyList(),
+    val detail: DetailState? = null
 )
 
 class AppViewModel : ViewModel() {
@@ -115,6 +131,49 @@ class AppViewModel : ViewModel() {
 
     fun liveUrl(s: LiveStream): String? = client?.liveUrl(s.streamId)
     fun movieUrl(s: VodStream): String? = client?.movieUrl(s.streamId, s.containerExtension)
+
+    /** Abre a previa do filme e busca as infos (sinopse, genero, etc.). */
+    fun openVodDetail(s: VodStream) {
+        val c = client ?: return
+        val url = c.movieUrl(s.streamId, s.containerExtension)
+        _state.update {
+            it.copy(
+                detail = DetailState(
+                    title = s.name,
+                    poster = s.streamIcon,
+                    rating = s.rating,
+                    loadingInfo = true,
+                    playUrl = url,
+                    playKey = "vod_${s.streamId}",
+                    resumable = true
+                )
+            )
+        }
+        viewModelScope.launch {
+            try {
+                val info = c.vodInfo(s.streamId).info
+                _state.update { st ->
+                    val d = st.detail ?: return@update st
+                    st.copy(
+                        detail = d.copy(
+                            loadingInfo = false,
+                            plot = info?.sinopse,
+                            genre = info?.genre?.ifBlank { null },
+                            year = info?.releaseDate?.take(4)?.ifBlank { null },
+                            duration = info?.duration?.ifBlank { null },
+                            poster = d.poster ?: info?.coverBig ?: info?.movieImage
+                        )
+                    )
+                }
+            } catch (e: Throwable) {
+                _state.update { st -> st.copy(detail = st.detail?.copy(loadingInfo = false)) }
+            }
+        }
+    }
+
+    fun closeDetail() {
+        _state.update { it.copy(detail = null) }
+    }
 
     /** Retomar de onde parou: posicao salva por conteudo (em ms). */
     fun getPosition(key: String): Long = kvGet("pos_$key")?.toLongOrNull() ?: 0L

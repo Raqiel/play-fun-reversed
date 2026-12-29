@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playfun.reversed.data.AppViewModel
+import com.playfun.reversed.ui.DetailsScreen
 import com.playfun.reversed.ui.HomeScreen
 import com.playfun.reversed.ui.LoginScreen
 import com.playfun.reversed.ui.PlayerScreen
@@ -52,6 +53,16 @@ fun App() {
                     onBack = { playing = null }
                 )
 
+                state.detail != null -> DetailsScreen(
+                    detail = state.detail!!,
+                    onPlay = {
+                        val d = state.detail!!
+                        playing = PlayItem(d.playUrl, d.title, d.playKey, d.resumable)
+                        vm.closeDetail()
+                    },
+                    onBack = vm::closeDetail
+                )
+
                 state.loggedIn -> HomeScreen(
                     state = state,
                     onTab = vm::selectTab,
@@ -63,11 +74,7 @@ fun App() {
                             playing = PlayItem(it, s.name, "live_${s.streamId}", resumable = false)
                         }
                     },
-                    onPlayVod = { s ->
-                        vm.movieUrl(s)?.let {
-                            playing = PlayItem(it, s.name, "vod_${s.streamId}", resumable = true)
-                        }
-                    }
+                    onPlayVod = { s -> vm.openVodDetail(s) }
                 )
 
                 else -> LoginScreen(

@@ -98,6 +98,29 @@ data class VodStream(
     @SerialName("container_extension") val containerExtension: String = "mp4"
 )
 
+// ---- Detalhes do filme (get_vod_info) ----
+
+@Serializable
+data class VodInfoResponse(
+    val info: VodInfoDetail? = null
+)
+
+@Serializable
+data class VodInfoDetail(
+    val plot: String? = null,
+    val description: String? = null,
+    val genre: String? = null,
+    val director: String? = null,
+    val cast: String? = null,
+    @SerialName("releasedate") val releaseDate: String? = null,
+    val duration: String? = null,
+    @SerialName("movie_image") val movieImage: String? = null,
+    @SerialName("cover_big") val coverBig: String? = null,
+    @SerialName("rating") @Serializable(with = FlexibleString::class) val rating: String = ""
+) {
+    val sinopse: String? get() = plot?.ifBlank { null } ?: description?.ifBlank { null }
+}
+
 // ---- Series ----
 
 @Serializable

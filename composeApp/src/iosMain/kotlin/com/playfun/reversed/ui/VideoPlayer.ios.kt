@@ -18,6 +18,9 @@ import platform.AVFoundation.pause
 import platform.AVFoundation.play
 import platform.AVFoundation.rate
 import platform.AVFoundation.seekToTime
+import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryPlayback
+import platform.AVFAudio.setActive
 import platform.AVKit.AVPlayerViewController
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMakeWithSeconds
@@ -76,6 +79,9 @@ actual fun VideoPlayer(
     }
 
     LaunchedEffect(url) {
+        // Garante som mesmo com o botao de silencioso ligado
+        AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, null)
+        AVAudioSession.sharedInstance().setActive(true, null)
         if (startPositionMs > 0) {
             player.seekToTime(CMTimeMakeWithSeconds(startPositionMs / 1000.0, 1000))
         }

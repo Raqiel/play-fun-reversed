@@ -86,6 +86,9 @@ class XtreamClient(
     suspend fun seriesInfo(seriesId: String): SeriesInfoResponse =
         call("get_series_info", mapOf("series_id" to seriesId))
 
+    suspend fun vodInfo(streamId: String): VodInfoResponse =
+        call("get_vod_info", mapOf("vod_id" to streamId))
+
     suspend fun shortEpg(streamId: String, limit: Int = 10): String =
         http.get {
             url(apiUrl)
