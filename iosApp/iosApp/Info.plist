@@ -22,6 +22,9 @@
     <true/>
     <key>UILaunchScreen</key>
     <dict/>
+    <!-- Exigido pelo Compose Multiplatform (PlistSanityCheck); sem isso o app aborta no launch -->
+    <key>CADisableMinimumFrameDurationOnPhone</key>
+    <true/>
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>
